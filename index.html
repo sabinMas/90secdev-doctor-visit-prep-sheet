@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Doctor Visit Prep Sheet</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --surface: #1a2027;
+    --surface-2: #232b34;
+    --border: #2e3843;
+    --text: #e7edf3;
+    --muted: #8a97a6;
+    --accent: #4da3ff;
+    --accent-dim: #16324f;
+    --danger: #ff6b6b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    margin: 0 0 4px;
+  }
+  header p.sub {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .disclaimer {
+    background: var(--accent-dim);
+    border: 1px solid #27506f;
+    color: #cfe4f7;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    margin-bottom: 20px;
+  }
+  .open-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+  .open-banner.all-done {
+    border-left-color: #4caf7d;
+    color: #a9e6c4;
+  }
+  .open-banner strong { color: var(--text); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .count {
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-weight: 500;
+  }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 44px; }
+  .field { margin-bottom: 10px; }
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+  .row .field { flex: 1; margin-bottom: 0; }
+  .row .field.narrow { flex: 0 0 140px; }
+  .form-actions { margin-top: 12px; }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  button.add {
+    background: var(--accent);
+    color: #04121f;
+    font-weight: 600;
+    padding: 11px 16px;
+    width: 100%;
+  }
+  button.add:active { opacity: 0.85; }
+  ul.items { list-style: none; margin: 14px 0 0; padding: 0; }
+  ul.items li {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  ul.items li.empty-row {
+    background: transparent;
+    border: none;
+    padding: 4px 0;
+  }
+  ul.items li .body { flex: 1; min-width: 0; }
+  ul.items li input.tick {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  ul.items li.done .body .main {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  ul.items li .body .meta {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  ul.items li .body .main {
+    word-break: break-word;
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-top: 12px;
+  }
+  button.del {
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 2px 6px;
+    flex: 0 0 auto;
+  }
+  button.del:hover { color: var(--danger); }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .toolbar button {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px;
+  }
+  .toolbar button:active { background: var(--surface-2); }
+
+  /* Summary view */
+  #summary { display: none; }
+  body.summary-mode #editor { display: none; }
+  body.summary-mode #summary { display: block; }
+  .summary-section { margin-bottom: 22px; }
+  .summary-section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin: 0 0 10px;
+  }
+  .summary-section ul { margin: 0; padding-left: 18px; }
+  .summary-section li { margin-bottom: 7px; }
+  .summary-section li .meta { color: var(--muted); font-size: 0.82rem; }
+  .summary-section .none { color: var(--muted); font-style: italic; list-style: none; margin-left: -18px; }
+  .summary-section li.sum-done { color: var(--muted); text-decoration: line-through; list-style: none; margin-left: -18px; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .toolbar, #editor { display: none !important; }
+    .disclaimer { background: #eee; color: #333; border-color: #ccc; }
+    #summary { display: block !important; }
+    .summary-section h3 { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Doctor Visit Prep Sheet</h1>
+    <p class="sub">Organize everything before your appointment.</p>
+  </header>
+
+  <div class="disclaimer">
+    ⚕️ This tool is for personal organization only and is <strong>not medical advice</strong>.
+    Always consult a qualified healthcare professional.
+  </div>
+
+  <div id="openBanner" class="open-banner" hidden></div>
+
+  <div class="toolbar">
+    <button id="toggleView">View Summary</button>
+    <button id="printBtn">Print / Save PDF</button>
+  </div>
+
+  <!-- ============ EDITOR ============ -->
+  <div id="editor">
+
+    <!-- Symptoms -->
+    <section class="card">
+      <h2>Symptoms <span class="count" id="symCount">0</span></h2>
+      <form id="symForm">
+        <div class="row">
+          <div class="field">
+            <label for="symName">Symptom</label>
+            <input id="symName" placeholder="e.g. Headache" required>
+          </div>
+          <div class="field narrow">
+            <label for="symDate">Date</label>
+            <input id="symDate" type="date">
+          </div>
+        </div>
+        <div class="field">
+          <label for="symNotes">Notes (optional)</label>
+          <textarea id="symNotes" placeholder="Severity, triggers, duration…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="add">Add Symptom</button>
+        </div>
+      </form>
+      <ul class="items" id="symList"></ul>
+    </section>
+
+    <!-- Questions -->
+    <section class="card">
+      <h2>Questions to Ask <span class="count" id="qCount">0</span></h2>
+      <form id="qForm">
+        <div class="field">
+          <label for="qText">Question</label>
+          <textarea id="qText" placeholder="e.g. Could my medication be causing this?" required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="add">Add Question</button>
+        </div>
+      </form>
+      <ul class="items" id="qList"></ul>
+    </section>
+
+    <!-- Medications -->
+    <section class="card">
+      <h2>Medications <span class="count" id="medCount">0</span></h2>
+      <form id="medForm">
+        <div class="row">
+          <div class="field">
+            <label for="medName">Medication</label>
+            <input id="medName" placeholder="e.g. Ibuprofen" required>
+          </div>
+          <div class="field narrow">
+            <label for="medDose">Dose</label>
+            <input id="medDose" placeholder="e.g. 200mg 2×/day">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="add">Add Medication</button>
+        </div>
+      </form>
+      <ul class="items" id="medList"></ul>
+    </section>
+
+  </div>
+
+  <!-- ============ SUMMARY ============ -->
+  <div id="summary">
+    <section class="summary-section">
+      <h3>Symptoms</h3>
+      <ul id="sumSym"></ul>
+    </section>
+    <section class="summary-section">
+      <h3>Questions to Ask</h3>
+      <ul id="sumQ"></ul>
+    </section>
+    <section class="summary-section">
+      <h3>Medications</h3>
+      <ul id="sumMed"></ul>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "doctorVisitPrep.v1";
+
+  var data = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        var questions = (parsed.questions || []).map(function (q) {
+          return { id: q.id, text: q.text, done: !!q.done };
+        });
+        return {
+          symptoms: parsed.symptoms || [],
+          questions: questions,
+          medications: parsed.medications || []
+        };
+      }
+    } catch (e) { /* ignore corrupt data */ }
+    return { symptoms: [], questions: [], medications: [] };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* storage may be unavailable */ }
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // Safe text node creation (avoids any HTML injection)
+  function el(tag, className, text) {
+    var n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var parts = iso.split("-");
+    if (parts.length !== 3) return iso;
+    var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function emptyRow(text) {
+    var li = el("li", "empty-row");
+    li.appendChild(el("span", "empty", text));
+    return li;
+  }
+
+  function makeDelButton(onClick) {
+    var b = el("button", "del", "×");
+    b.type = "button";
+    b.setAttribute("aria-label", "Delete");
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function render() {
+    renderSymptoms();
+    renderQuestions();
+    renderMedications();
+    renderSummary();
+    renderOpenBanner();
+    save();
+  }
+
+  function renderOpenBanner() {
+    var banner = $("openBanner");
+    var total = data.questions.length;
+    var open = data.questions.filter(function (q) { return !q.done; }).length;
+
+    banner.textContent = "";
+    banner.classList.remove("all-done");
+
+    if (total === 0) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+
+    if (open === 0) {
+      banner.classList.add("all-done");
+      banner.appendChild(document.createTextNode("✓ All questions answered"));
+    } else {
+      banner.appendChild(el("strong", "", String(open)));
+      banner.appendChild(document.createTextNode(
+        (open === 1 ? " question" : " questions") + " still to ask"
+      ));
+    }
+  }
+
+  function renderSymptoms() {
+    var list = $("symList");
+    list.textContent = "";
+    $("symCount").textContent = data.symptoms.length;
+    if (!data.symptoms.length) {
+      list.appendChild(emptyRow("No symptoms added yet."));
+      return;
+    }
+    data.symptoms.forEach(function (s) {
+      var li = el("li");
+      var body = el("div", "body");
+      body.appendChild(el("div", "main", s.name));
+      var metaBits = [];
+      if (s.date) metaBits.push(fmtDate(s.date));
+      if (s.notes) metaBits.push(s.notes);
+      if (metaBits.length) body.appendChild(el("div", "meta", metaBits.join(" · ")));
+      li.appendChild(body);
+      li.appendChild(makeDelButton(function () {
+        data.symptoms = data.symptoms.filter(function (x) { return x.id !== s.id; });
+        render();
+      }));
+      list.appendChild(li);
+    });
+  }
+
+  function renderQuestions() {
+    var list = $("qList");
+    list.textContent = "";
+    $("qCount").textContent = data.questions.length;
+    if (!data.questions.length) {
+      list.appendChild(emptyRow("No questions added yet."));
+      return;
+    }
+    data.questions.forEach(function (q) {
+      var li = el("li");
+      if (q.done) li.className = "done";
+
+      var cb = el("input", "tick");
+      cb.type = "checkbox";
+      cb.checked = !!q.done;
+      cb.setAttribute("aria-label", "Mark question answered");
+      cb.addEventListener("change", function () {
+        q.done = cb.checked;
+        render();
+      });
+      li.appendChild(cb);
+
+      var body = el("div", "body");
+      body.appendChild(el("div", "main", q.text));
+      li.appendChild(body);
+      li.appendChild(makeDelButton(function () {
+        data.questions = data.questions.filter(function (x) { return x.id !== q.id; });
+        render();
+      }));
+      list.appendChild(li);
+    });
+  }
+
+  function renderMedications() {
+    var list = $("medList");
+    list.textContent = "";
+    $("medCount").textContent = data.medications.length;
+    if (!data.medications.length) {
+      list.appendChild(emptyRow("No medications added yet."));
+      return;
+    }
+    data.medications.forEach(function (m) {
+      var li = el("li");
+      var body = el("div", "body");
+      body.appendChild(el("div", "main", m.name));
+      if (m.dose) body.appendChild(el("div", "meta", m.dose));
+      li.appendChild(body);
+      li.appendChild(makeDelButton(function () {
+        data.medications = data.medications.filter(function (x) { return x.id !== m.id; });
+        render();
+      }));
+      list.appendChild(li);
+    });
+  }
+
+  function renderSummary() {
+    // Symptoms
+    var sumSym = $("sumSym");
+    sumSym.textContent = "";
+    if (!data.symptoms.length) {
+      sumSym.appendChild(el("li", "none", "None recorded."));
+    } else {
+      data.symptoms.forEach(function (s) {
+        var li = el("li");
+        li.appendChild(document.createTextNode(s.name));
+        var bits = [];
+        if (s.date) bits.push(fmtDate(s.date));
+        if (s.notes) bits.push(s.notes);
+        if (bits.length) {
+          li.appendChild(el("span", "meta", " — " + bits.join(" · ")));
+        }
+        sumSym.appendChild(li);
+      });
+    }
+
+    // Questions
+    var sumQ = $("sumQ");
+    sumQ.textContent = "";
+    if (!data.questions.length) {
+      sumQ.appendChild(el("li", "none", "None recorded."));
+    } else {
+      data.questions.forEach(function (q) {
+        var li = el("li", q.done ? "sum-done" : "");
+        li.appendChild(document.createTextNode((q.done ? "☑ " : "☐ ") + q.text));
+        sumQ.appendChild(li);
+      });
+    }
+
+    // Medications
+    var sumMed = $("sumMed");
+    sumMed.textContent = "";
+    if (!data.medications.length) {
+      sumMed.appendChild(el("li", "none", "None recorded."));
+    } else {
+      data.medications.forEach(function (m) {
+        var li = el("li");
+        li.appendChild(document.createTextNode(m.name));
+        if (m.dose) li.appendChild(el("span", "meta", " — " + m.dose));
+        sumMed.appendChild(li);
+      });
+    }
+  }
+
+  // ---- Form handlers ----
+  $("symForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("symName").value.trim();
+    if (!name) return;
+    data.symptoms.push({
+      id: uid(),
+      name: name,
+      date: $("symDate").value,
+      notes: $("symNotes").value.trim()
+    });
+    this.reset();
+    render();
+    $("symName").focus();
+  });
+
+  $("qForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = $("qText").value.trim();
+    if (!text) return;
+    data.questions.push({ id: uid(), text: text, done: false });
+    this.reset();
+    render();
+    $("qText").focus();
+  });
+
+  $("medForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("medName").value.trim();
+    if (!name) return;
+    data.medications.push({
+      id: uid(),
+      name: name,
+      dose: $("medDose").value.trim()
+    });
+    this.reset();
+    render();
+    $("medName").focus();
+  });
+
+  // ---- View toggle ----
+  var toggleBtn = $("toggleView");
+  toggleBtn.addEventListener("click", function () {
+    var isSummary = document.body.classList.toggle("summary-mode");
+    toggleBtn.textContent = isSummary ? "Back to Editing" : "View Summary";
+    window.scrollTo(0, 0);
+  });
+
+  $("printBtn").addEventListener("click", function () {
+    window.print();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
